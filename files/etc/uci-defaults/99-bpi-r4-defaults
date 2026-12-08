@@ -39,4 +39,15 @@ if [ -f /etc/avahi/avahi-daemon.conf ] && ! grep -q '^allow-interfaces=' /etc/av
 	sed -i 's/^#\?publish-hinfo=.*/publish-hinfo=no/' /etc/avahi/avahi-daemon.conf
 fi
 
+if uci -q get ttyd.@ttyd[0] >/dev/null 2>&1; then
+	if [ -z "$(uci -q get ttyd.@ttyd[0].debug)" ]; then
+		uci set ttyd.@ttyd[0].debug='3'
+		uci commit ttyd
+	fi
+fi
+
+if [ -f /lib/netifd/proto/ppp.sh ]; then
+	sed -i 's/\[ "\$(uci get syncdial\.config\.enabled)" -eq "1" \]/[ "$(uci -q get syncdial.config.enabled)" = "1" ]/' /lib/netifd/proto/ppp.sh
+fi
+
 exit 0
